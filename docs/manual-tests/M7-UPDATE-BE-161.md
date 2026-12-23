@@ -221,7 +221,7 @@ own version (`0.6.9`).
 ### 14. Confirm what the request actually carried
 
 The request sends only a `User-Agent: Askwell/<version>` header and a `GET` against
-`settings.update_feed_url` — no request body, no query parameters, no other headers. This
+`UPDATE_FEED_URL` — no request body, no query parameters, no other headers. This
 matches the "current version, nothing else" claim `docs/ux/settings.md` §7 states before the
 question is answered. Confirm by reading the code path exercised:
 
@@ -304,12 +304,12 @@ install that was truly never asked (see step 4, before this walkthrough answered
 
 ### 19. Point the feed at an address that will not respond
 
-This requires overriding `UPDATE_FEED_URL`/`UPDATE_FEED_HOST` for one run — check
-`.env.example` for the variable names, set them to an unreachable address (for example
-`https://127.0.0.1:1/version`) in `.env`, then:
+The feed host and URL are fixed in code, not settings (`#800`), so this requires a temporary
+code change: edit `UPDATE_FEED_URL` in `api/src/askwell/config.py` to an unreachable address
+(for example `https://127.0.0.1:1/version`), then rebuild and recreate:
 
 ```
-podman compose up -d --force-recreate api worker
+podman compose up -d --build --force-recreate api worker
 curl -s -X POST http://127.0.0.1:8000/settings/update-check \
   -H 'Content-Type: application/json' \
   -d '{"answer": "yes"}' | jq
@@ -320,7 +320,8 @@ curl -s -X POST http://127.0.0.1:8000/settings/update-check/run | jq
 errors), `"last_result": "unreachable"`, `"latest_known_version"` unchanged from whatever it
 already was (`null` on a fresh answer), and no exception surfaced to the caller — the failure is
 logged (`update_check_unreachable`) and swallowed, not raised as a user-facing error. Revert
-`.env` and `--force-recreate` again afterwards to restore the real feed URL.
+`api/src/askwell/config.py` and rebuild with `--force-recreate` again afterwards to restore the
+real feed URL.
 
 ---
 

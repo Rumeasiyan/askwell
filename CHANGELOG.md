@@ -4,6 +4,12 @@ Notable changes per released version. Newest first. Versions follow `AGENTS.md` 
 
 Categories: `Added`, `Changed`, `Fixed`, `Removed`, `Security`.
 
+## 0.9.32 - 2026-12-23
+
+`Fixed`: the update check's two intervals can be set from `.env` (#800).
+
+- **Setting `ASKWELL_UPDATE_CHECK_POLL_SECONDS` or `ASKWELL_UPDATE_CHECK_INTERVAL_SECONDS` in `.env` now changes what the check does.** `.env.example` listed four update-check variables, but `compose.yaml` passed none of them into the containers, so setting any of them did nothing. The two intervals are now passed through to the API and worker. The feed host and URL are no longer settings: they are fixed in code (`askwell.config.UPDATE_FEED_URL`), because the host decides what the egress proxy permits, and are no longer listed in `.env.example`.
+
 ## 0.9.31 - 2026-10-05
 
 `Fixed`: answers are clean, short and cited (#919).

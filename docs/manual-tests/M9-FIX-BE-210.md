@@ -25,7 +25,7 @@ demand: "an earlier check remembered a version that was never released".
 
 | Piece | File |
 | ----- | ---- |
-| Where the check reads from | `update_feed_url` in `api/src/askwell/config.py` |
+| Where the check reads from | `UPDATE_FEED_URL` in `api/src/askwell/config.py` |
 | "The file does not exist" means "nothing published", not "could not reach" | `_fetch` in `api/src/askwell/update_check.py` |
 | A remembered version is forgotten when nothing is published | `run_check` in the same file; `delete_setting` in `api/src/askwell/settings_store.py` |
 | The words shown after **Check now** | `checkNowOutcome` in `web/lib/about.ts` |
@@ -251,9 +251,9 @@ Not built by this ticket, or deliberate. Do not report these as defects.
   file and a wrong address the same way. Accepted in `docs/decisions.md` (2026-09-28): it fails
   towards "no update", never towards a download that does not exist, and the release checklist
   (G1) and procedure (§6a) both read the real address back.
-- **The feed address cannot be changed from `.env`.** `.env.example` lists
-  `ASKWELL_UPDATE_FEED_URL`, but `compose.yaml` does not pass it to Askwell, so setting it does
-  nothing (#800). This test therefore uses the built-in address only.
+- **The feed address is fixed in code.** `UPDATE_FEED_URL` lives in
+  `api/src/askwell/config.py` and is not read from `.env` (#800), so this test uses the built-in
+  address only.
 - **Skipping release step §6a means nobody is told of that release.** That is a procedure step,
   not something the product can detect.
 - **Messages are the same as before.** "This is the newest version." now also covers "nothing

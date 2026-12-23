@@ -26,6 +26,18 @@ from askwell import paths
 # below would reject the machine's entire environment.
 ENV_PREFIX = "ASKWELL_"
 
+# The update check's feed is fixed in code, not an environment setting (#800):
+# its host decides which destination the egress proxy permits (C1), which is a
+# release decision rather than a per-install setting. `M7-UPDATE-BE-161`: a raw
+# file, not an API endpoint, served as a plain blob by `raw.githubusercontent.com`.
+# It is `VERSION` on the `releases` branch, which only
+# `docs/release-procedure.md` §6a writes, after the artefacts are up; not `main`,
+# whose `VERSION` moves on every merged ticket (#699, `M9-FIX-BE-210`). Reached
+# at all only when the stored answer is "yes"; see `docs/decisions.md`,
+# 2026-09-21 and 2026-09-28.
+UPDATE_FEED_HOST = "raw.githubusercontent.com"
+UPDATE_FEED_URL = "https://raw.githubusercontent.com/Rumeasiyan/askwell/releases/VERSION"
+
 
 class Environment(StrEnum):
     """Which way failures should go.
@@ -164,20 +176,8 @@ class Settings(BaseSettings):
     egress_proxy_host: str = "egress-proxy"
     egress_proxy_port: Port = 3128
 
-    # `M7-UPDATE-BE-161`. A raw file, not an API endpoint — `docs/ux/settings.md`
-    # §7's own claim ("a static version file, not an endpoint") is literally
-    # true only because this is a plain file served as a static blob by
-    # `raw.githubusercontent.com` rather than by any server-side logic that
-    # could log a requester. It is `VERSION` on the `releases` branch, not on
-    # `main`: `main`'s moves on every merged ticket, so it advertised versions
-    # nobody published (issue #699, `M9-FIX-BE-210`). Only
-    # `docs/release-procedure.md` §6a writes the `releases` copy, after the
-    # artefacts are up. Until the first release creates that branch the file
-    # does not exist, and the check reads that as "nothing published". See
-    # `docs/decisions.md`.
-    update_feed_host: str = "raw.githubusercontent.com"
-    update_feed_url: str = "https://raw.githubusercontent.com/Rumeasiyan/askwell/releases/VERSION"
-
+    # `M7-UPDATE-BE-161`. The feed host and URL live in `UPDATE_FEED_*`
+    # above, fixed in code (C1, #800); only the two intervals are settings.
     # How often the weekly check is even *considered* — not the cadence it
     # runs at. `update_check_interval_seconds` (below) is what enforces "no
     # more than once a week"; this just bounds how long a missed window can

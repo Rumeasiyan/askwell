@@ -132,3 +132,41 @@ def test_only_the_api_publishes_a_port_and_only_to_loopback() -> None:
             f"compose.yaml publishes {mapping!r}, which is not loopback. "
             f"There is no configuration in v1 for exposing Askwell to a network."
         )
+
+
+UPDATE_CHECK_INTERVALS = (
+    "ASKWELL_UPDATE_CHECK_POLL_SECONDS",
+    "ASKWELL_UPDATE_CHECK_INTERVAL_SECONDS",
+)
+
+
+def service_environment(service: str) -> str:
+    lines = COMPOSE.read_text(encoding="utf-8").splitlines()
+    start = lines.index(f"  {service}:")
+    block: list[str] = []
+    for line in lines[start + 1 :]:
+        if line and not line.startswith("    "):
+            break
+        block.append(line)
+    return chr(10).join(block)
+
+
+def test_update_check_intervals_reach_the_containers_that_read_them() -> None:
+    """The weekly check runs in `worker`; both intervals are read there, and
+    `.env` only reaches a service that compose passes them to (#800)."""
+    for service in ("api", "worker"):
+        environment = service_environment(service)
+        for variable in UPDATE_CHECK_INTERVALS:
+            assert f"{variable}: ${{{variable}:-" in environment, (
+                f"{service} does not pass {variable} through from .env"
+            )
+
+
+def test_the_update_feed_address_is_fixed_in_code_not_the_environment() -> None:
+    """The feed host and URL decide which destination C1 permits (#800).
+    They stay in one reviewed place, not in `.env` or `Settings`."""
+    assert "update_feed_host" not in Settings.model_fields
+    assert "update_feed_url" not in Settings.model_fields
+    named = documented()
+    assert "ASKWELL_UPDATE_FEED_HOST" not in named
+    assert "ASKWELL_UPDATE_FEED_URL" not in named
