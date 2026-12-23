@@ -177,7 +177,7 @@ anywhere.
 ## 6a. Publish the update feed
 
 Only after step 6 passes, point the update check at this release. The check reads `VERSION`
-on the `releases` branch (`Settings.update_feed_url`), not on `main`: `main`'s moves on every
+on the `releases` branch (`UPDATE_FEED_URL`), not on `main`: `main`'s moves on every
 merged ticket, so reading it advertised versions nobody published (issue #699). **This step is
 the only thing that writes that file.** Until it runs, no install is told this release exists.
 

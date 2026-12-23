@@ -427,6 +427,12 @@ services:
       ASKWELL_ONLINE_AI_AUTHORISATION_TTL_SECONDS: ${ASKWELL_ONLINE_AI_AUTHORISATION_TTL_SECONDS:-14400}
       ASKWELL_ONLINE_AI_API_PATH: ${ASKWELL_ONLINE_AI_API_PATH:-/v1/chat/completions}
       ASKWELL_ONLINE_AI_TIMEOUT_SECONDS: ${ASKWELL_ONLINE_AI_TIMEOUT_SECONDS:-120}
+      # The update check's poll and weekly interval, `M7-UPDATE-BE-161`, #800.
+      # The feed host and URL are fixed in code (C1); only these intervals are
+      # settings, and the worker is what schedules the check and enforces the
+      # week. Same two values here and on `worker`.
+      ASKWELL_UPDATE_CHECK_POLL_SECONDS: ${ASKWELL_UPDATE_CHECK_POLL_SECONDS:-3600}
+      ASKWELL_UPDATE_CHECK_INTERVAL_SECONDS: ${ASKWELL_UPDATE_CHECK_INTERVAL_SECONDS:-604800}
       # Anything that respects these gets refused *with a log naming it*.
       # Anything that ignores them gets no route at all, because `internal`
       # has none — refused either way, but only the first way is diagnosable,
@@ -560,6 +566,9 @@ services:
       ASKWELL_INGEST_RECONCILE_SECONDS: ${ASKWELL_INGEST_RECONCILE_SECONDS:-30}
       ASKWELL_ENVIRONMENT: ${ASKWELL_ENVIRONMENT:-development}
       ASKWELL_LOG_LEVEL: ${ASKWELL_LOG_LEVEL:-INFO}
+      # See the api service: the update check's poll and weekly interval, #800.
+      ASKWELL_UPDATE_CHECK_POLL_SECONDS: ${ASKWELL_UPDATE_CHECK_POLL_SECONDS:-3600}
+      ASKWELL_UPDATE_CHECK_INTERVAL_SECONDS: ${ASKWELL_UPDATE_CHECK_INTERVAL_SECONDS:-604800}
       HTTP_PROXY: http://egress-proxy:3128
       HTTPS_PROXY: http://egress-proxy:3128
       http_proxy: http://egress-proxy:3128

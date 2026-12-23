@@ -49,7 +49,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from askwell import __version__, egress
 from askwell.audit import Store, record
-from askwell.config import Settings
+from askwell.config import UPDATE_FEED_HOST, UPDATE_FEED_URL, Settings
 from askwell.db.engine import session_scope
 from askwell.logging import get_logger
 from askwell.settings_store import delete_setting, get_setting, set_setting
@@ -138,8 +138,8 @@ def _version_gt(candidate: str, current: str) -> bool:
     return parsed_candidate > parsed_current
 
 
-def _feed_destination(settings: Settings) -> str:
-    return f"{settings.update_feed_host}:443"
+def _feed_destination() -> str:
+    return f"{UPDATE_FEED_HOST}:443"
 
 
 def _default_client() -> httpx.AsyncClient:
@@ -189,7 +189,7 @@ async def set_answer(session: AsyncSession, settings: Settings, answer: Answer) 
 
     await set_setting(session, ANSWER_KEY, answer.value)
     if answer is Answer.YES:
-        await egress.permit_destination(settings, _feed_destination(settings))
+        await egress.permit_destination(settings, _feed_destination())
         await record(session, Store.DECISIONS, UPDATE_CHECK_ENABLED, {})
         log.info("update_check_enabled")
     else:
@@ -212,7 +212,7 @@ async def _fetch(settings: Settings, client_factory: ClientFactory) -> tuple[Res
     try:
         async with client_factory() as client:
             response = await client.get(
-                settings.update_feed_url,
+                UPDATE_FEED_URL,
                 # The payload, stated in full: this and nothing else.
                 # `docs/ux/settings.md` §7's own claim about what is sent.
                 headers={"User-Agent": f"Askwell/{__version__}"},
@@ -241,7 +241,7 @@ async def run_check(
 
     opened_temporarily = manual and state.answer is not Answer.YES
     if opened_temporarily:
-        await egress.permit_destination(settings, _feed_destination(settings))
+        await egress.permit_destination(settings, _feed_destination())
     try:
         result, remote_version = await _fetch(settings, client_factory)
     finally:

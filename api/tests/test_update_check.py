@@ -20,7 +20,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from askwell import update_check
-from askwell.config import Settings
+from askwell.config import UPDATE_FEED_HOST, UPDATE_FEED_URL, Settings
 from askwell.update_check import (
     Answer,
     InvalidAnswer,
@@ -54,12 +54,11 @@ def test_the_feed_is_the_releases_branch_not_main() -> None:
     """Issue #699: `main`'s `VERSION` moves on every merged ticket. The feed
     is the copy only the release procedure writes, on the same host, so the
     permitted destination (C1) is unchanged."""
-    defaults = Settings.model_fields
-    url = httpx.URL(str(defaults["update_feed_url"].default))
+    url = httpx.URL(UPDATE_FEED_URL)
 
     assert url.path == "/Rumeasiyan/askwell/releases/VERSION"
     assert url.scheme == "https"
-    assert url.host == defaults["update_feed_host"].default == "raw.githubusercontent.com"
+    assert url.host == UPDATE_FEED_HOST == "raw.githubusercontent.com"
 
 
 # --- database-backed ---------------------------------------------------------
@@ -176,7 +175,7 @@ async def test_answering_yes_permits_the_feed_host_and_records_a_decision(
     await session.commit()
 
     assert state.answer is Answer.YES
-    assert egress_calls.permitted == [f"{settings.update_feed_host}:443"]
+    assert egress_calls.permitted == [f"{UPDATE_FEED_HOST}:443"]
 
     row = (
         await session.execute(
@@ -298,7 +297,7 @@ async def test_the_check_reads_the_published_feed_and_nothing_else(
     )
     await session.commit()
 
-    assert [str(url) for url in requested] == [settings.update_feed_url]
+    assert [str(url) for url in requested] == [UPDATE_FEED_URL]
     assert state.last_result is Result.OK
     assert state.update_available is False
 
@@ -388,7 +387,7 @@ async def test_a_manual_check_works_even_when_the_answer_is_no(
     await session.commit()
 
     assert state.latest_known_version == "9.9.9"
-    assert egress_calls.permitted == [f"{settings.update_feed_host}:443"]
+    assert egress_calls.permitted == [f"{UPDATE_FEED_HOST}:443"]
     assert egress_calls.revoked_count == 1
 
 
